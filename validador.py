@@ -1,3 +1,4 @@
+import csv
 from datetime import date
 
 
@@ -24,8 +25,22 @@ def validar(data, quantidade, meta, hoje):
     return "aceito", ""
 
 
-hoje = date(2026, 12, 28)
-print(validar(date(2026, 12, 27), 100, 100, hoje))
-print(validar(date(2026, 12, 29), 90, 100, hoje))
-print(validar(date(2028, 12, 27), -92, 70, hoje))
-print(validar(date(2026, 12, 28), 75, 100, hoje))
+def main():
+    hoje = date.today()
+    totais = {"aceito": 0, "alerta": 0, "rejeitado": 0}
+
+    with open("apontamentos.csv", encoding="utf-8") as arquivo:
+        for linha in csv.DictReader(arquivo):
+            data = date.fromisoformat(linha["data"])
+            quantidade = int(linha["quantidade"])
+            meta = int(linha["meta"])
+
+            status, motivo = validar(data, quantidade, meta, hoje)
+            totais[status] += 1
+            print(linha["maquina"], status, motivo)
+
+    print(totais)
+
+
+if __name__ == "__main__":
+    main()
